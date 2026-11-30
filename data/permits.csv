@@ -1,0 +1,4 @@
+id,plate,expiry,type
+P101,CAR101,2027-12-31,Student Permit
+P202,EV202,2027-12-31,Faculty Permit
+P303,MOTO303,2027-12-31,Visitor Permit

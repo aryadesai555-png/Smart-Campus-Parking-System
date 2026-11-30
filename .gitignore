@@ -1,0 +1,24 @@
+# macOS
+.DS_Store
+
+# Compiled object files
+*.o
+*.out
+
+# Compiled project executables
+parking_app
+vehicle_test
+permit_test
+parking_space_test
+queue_test
+linked_list_test
+hash_table_test
+ev_parking_test
+parking_lot_test
+violation_test
+file_manager_test
+performance_test
+
+# Backup files
+*.bak
+*.save

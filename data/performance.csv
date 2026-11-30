@@ -1,0 +1,13 @@
+Operation,Dataset Size,Execution Time (ms),Timestamp
+Insertion,1000,0.090292,"Tue Nov 24 18:28:16 2026"
+Searching,1000,0.001791,"Tue Nov 24 18:28:16 2026"
+Deletion,1000,0.035167,"Tue Nov 24 18:28:16 2026"
+Sorting,1000,0.032208,"Tue Nov 24 18:28:16 2026"
+Insertion,10000,0.899,"Tue Nov 24 18:28:16 2026"
+Searching,10000,0.009125,"Tue Nov 24 18:28:16 2026"
+Deletion,10000,0.328792,"Tue Nov 24 18:28:16 2026"
+Sorting,10000,0.26475,"Tue Nov 24 18:28:16 2026"
+Insertion,50000,3.52004,"Tue Nov 24 18:28:16 2026"
+Searching,50000,0.044,"Tue Nov 24 18:28:16 2026"
+Deletion,50000,1.45567,"Tue Nov 24 18:28:16 2026"
+Sorting,50000,1.01604,"Tue Nov 24 18:28:16 2026"
