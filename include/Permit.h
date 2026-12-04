@@ -1,8 +1,31 @@
+
+/*
+Name : Arya Desai
+
+Subject : Data Structures with Data Science II
+
+Semester : Fall 2026
+
+Description :
+This project implements a Smart Campus Parking and Permit Management
+System using C++. It manages vehicles, parking permits, parking lots,
+parking spaces, violations, and waitlists. It also demonstrates
+object-oriented programming, inheritance, polymorphism, templates,
+and data structures.
+
+References:
+1. ChatGPT - Assistance with debugging
+2. Stack Overflow - Troubleshooting references
+3. Course Lecture Notes - Concepts and implementation guidance
+   covered during lectures.
+*/
+
 #ifndef PERMIT_H
 #define PERMIT_H
 
 #include <iostream>
 #include <string>
+
 using namespace std;
 
 class Permit {
@@ -14,41 +37,45 @@ private:
 public:
     // Default constructor
     Permit() {
-        permitID = "";
-        plateNumber = "";
-        expirationDate = "";
+        this->permitID = "";
+        this->plateNumber = "";
+        this->expirationDate = "";
     }
 
     // Parameterized constructor
-    Permit(string id, string plate, string expiry)
-        : permitID(id), plateNumber(plate), expirationDate(expiry) {}
+    Permit(string permitID, string plateNumber, string expirationDate) {
+        this->permitID = permitID;
+        this->plateNumber = plateNumber;
+        this->expirationDate = expirationDate;
+    }
 
+    // Virtual destructor
     virtual ~Permit() = default;
 
     // Getters
     string getPermitID() const {
-        return permitID;
+        return this->permitID;
     }
 
     string getPlateNumber() const {
-        return plateNumber;
+        return this->plateNumber;
     }
 
     string getExpirationDate() const {
-        return expirationDate;
+        return this->expirationDate;
     }
 
     // Setters
-    void setPermitID(string id) {
-        permitID = id;
+    void setPermitID(string permitID) {
+        this->permitID = permitID;
     }
 
-    void setPlateNumber(string plate) {
-        plateNumber = plate;
+    void setPlateNumber(string plateNumber) {
+        this->plateNumber = plateNumber;
     }
 
-    void setExpirationDate(string expiry) {
-        expirationDate = expiry;
+    void setExpirationDate(string expirationDate) {
+        this->expirationDate = expirationDate;
     }
 
     // Virtual functions
@@ -57,18 +84,18 @@ public:
     }
 
     virtual void displayInfo() const {
-        cout << "Permit ID: " << permitID << endl;
-        cout << "Plate Number: " << plateNumber << endl;
-        cout << "Expiration Date: " << expirationDate << endl;
-        cout << "Permit Type: " << getPermitType() << endl;
+        cout << "Permit ID: " << this->permitID << endl;
+        cout << "Plate Number: " << this->plateNumber << endl;
+        cout << "Expiration Date: " << this->expirationDate << endl;
+        cout << "Permit Type: " << this->getPermitType() << endl;
     }
 };
 
 // Student Permit
 class StudentPermit : public Permit {
 public:
-    StudentPermit(string id, string plate, string expiry)
-        : Permit(id, plate, expiry) {}
+    StudentPermit(string permitID, string plateNumber, string expirationDate)
+        : Permit(permitID, plateNumber, expirationDate) {}
 
     string getPermitType() const override {
         return "Student Permit";
@@ -78,8 +105,8 @@ public:
 // Faculty Permit
 class FacultyPermit : public Permit {
 public:
-    FacultyPermit(string id, string plate, string expiry)
-        : Permit(id, plate, expiry) {}
+    FacultyPermit(string permitID, string plateNumber, string expirationDate)
+        : Permit(permitID, plateNumber, expirationDate) {}
 
     string getPermitType() const override {
         return "Faculty Permit";
@@ -89,11 +116,13 @@ public:
 // Visitor Permit
 class VisitorPermit : public Permit {
 public:
-    VisitorPermit(string id, string plate, string expiry)
-        : Permit(id, plate, expiry) {}
+    VisitorPermit(string permitID, string plateNumber, string expirationDate)
+        : Permit(permitID, plateNumber, expirationDate) {}
 
     string getPermitType() const override {
         return "Visitor Permit";
     }
 };
+
 #endif
+

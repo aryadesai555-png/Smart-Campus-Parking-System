@@ -1,11 +1,34 @@
 
+/*
+Name : Arya Desai
+
+Subject : Data Structures with Data Science II
+
+Semester : Fall 2026
+
+Description :
+This project implements a Smart Campus Parking and Permit Management
+System using C++. It manages vehicles, parking permits, parking lots,
+parking spaces, violations, and waitlists. It also demonstrates
+object-oriented programming, inheritance, polymorphism, templates,
+and data structures.
+
+References:
+1. ChatGPT - Assistance with debugging
+2. Stack Overflow - Troubleshooting references
+3. Course Lecture Notes - Concepts and implementation guidance
+   covered during lectures.
+*/
+
 #ifndef HASHTABLE_H
 #define HASHTABLE_H
 
 #include <iostream>
 #include <string>
 #include <functional>
+
 #include "LinkedList.h"
+
 using namespace std;
 
 template <typename Key, typename Value>
@@ -24,6 +47,7 @@ private:
     LinkedList<Entry>* buckets;
     int count;
 
+    // Generate a hash index for a key
     int hashFunction(const Key& key) const {
         return static_cast<int>(
             hash<Key>{}(key) % TABLE_SIZE
@@ -31,17 +55,56 @@ private:
     }
 
 public:
+    // Default constructor
     HashTable()
-        : buckets(new LinkedList<Entry>[TABLE_SIZE]), count(0) {}
+        : buckets(new LinkedList<Entry>[TABLE_SIZE]),
+          count(0) {}
 
-    ~HashTable() {
-        delete[] buckets;
+    // Deep copy constructor
+    HashTable(const HashTable& other)
+        : buckets(new LinkedList<Entry>[TABLE_SIZE]),
+          count(other.count) {
+
+        for (int i = 0; i < TABLE_SIZE; i++) {
+            this->buckets[i] = other.buckets[i];
+        }
     }
 
-    void insert(const Key& key, const Value& value) {
-        int index = hashFunction(key);
+    // Deep copy assignment operator
+    HashTable& operator=(const HashTable& other) {
+        if (this != &other) {
+            LinkedList<Entry>* newBuckets =
+                new LinkedList<Entry>[TABLE_SIZE];
 
-        Entry* existing = buckets[index].findIf(
+            try {
+                for (int i = 0; i < TABLE_SIZE; i++) {
+                    newBuckets[i] = other.buckets[i];
+                }
+            }
+            catch (...) {
+                delete[] newBuckets;
+                throw;
+            }
+
+            delete[] this->buckets;
+
+            this->buckets = newBuckets;
+            this->count = other.count;
+        }
+
+        return *this;
+    }
+
+    // Destructor
+    ~HashTable() {
+        delete[] this->buckets;
+    }
+
+    // Insert or update an entry
+    void insert(const Key& key, const Value& value) {
+        int index = this->hashFunction(key);
+
+        Entry* existing = this->buckets[index].findIf(
             [&key](const Entry& entry) {
                 return entry.key == key;
             }
@@ -52,14 +115,15 @@ public:
             return;
         }
 
-        buckets[index].add(Entry(key, value));
-        count++;
+        this->buckets[index].add(Entry(key, value));
+        this->count++;
     }
 
+    // Search for an entry
     bool search(const Key& key, Value& result) const {
-        int index = hashFunction(key);
+        int index = this->hashFunction(key);
 
-        const Entry* entry = buckets[index].findIf(
+        const Entry* entry = this->buckets[index].findIf(
             [&key](const Entry& item) {
                 return item.key == key;
             }
@@ -73,27 +137,32 @@ public:
         return true;
     }
 
-bool remove(const Key& key) {
-    int index = hashFunction(key);
+    // Remove an entry
+    bool remove(const Key& key) {
+        int index = this->hashFunction(key);
 
-    bool removed = buckets[index].removeIf(
-        [&key](const Entry& entry) {
-            return entry.key == key;
+        bool removed = this->buckets[index].removeIf(
+            [&key](const Entry& entry) {
+                return entry.key == key;
+            }
+        );
+
+        if (removed) {
+            this->count--;
         }
-    );
 
-    if (removed) {
-        count--;
+        return removed;
     }
 
-    return removed;
-}
+    // Return the number of entries
     int size() const {
-        return count;
+        return this->count;
     }
 
+    // Display hash table information
     void display() const {
-        cout << "Hash Table entries: " << count << endl;
+        cout << "Hash Table entries: "
+             << this->count << endl;
     }
 };
 

@@ -1,8 +1,30 @@
 
+/*
+Name : Arya Desai
+
+Subject : Data Structures with Data Science II
+
+Semester : Fall 2026
+
+Description :
+This project implements a Smart Campus Parking and Permit Management
+System using C++. It manages vehicles, parking permits, parking lots,
+parking spaces, violations, and waitlists. It also demonstrates
+object-oriented programming, inheritance, polymorphism, templates,
+and data structures.
+
+References:
+1. ChatGPT - Assistance with debugging
+2. Stack Overflow - Troubleshooting references
+3. Course Lecture Notes - Concepts and implementation guidance
+   covered during lectures.
+*/
+
 #ifndef PARKINGLOT_H
 #define PARKINGLOT_H
 
 #include <iostream>
+#include <string>
 #include <vector>
 #include "ParkingSpace.h"
 
@@ -16,35 +38,38 @@ private:
 
 public:
     // Default constructor
-    ParkingLot()
-        : lotID(0), lotName("Unnamed Lot") {}
+    ParkingLot() {
+        this->lotID = 0;
+        this->lotName = "Unnamed Lot";
+    }
 
     // Parameterized constructor
-    ParkingLot(int id, string name)
-        : lotID(id), lotName(name) {}
+    ParkingLot(int id, string name) {
+        this->lotID = id;
+        this->lotName = name;
+    }
 
     // Getters
     int getLotID() const {
-        return lotID;
+        return this->lotID;
     }
 
     string getLotName() const {
-        return lotName;
+        return this->lotName;
     }
 
     const vector<ParkingSpace>& getSpaces() const {
-        return spaces;
+        return this->spaces;
     }
 
     int getTotalSpaces() const {
-        return static_cast<int>(spaces.size());
+        return static_cast<int>(this->spaces.size());
     }
 
-    // Count occupied spaces
     int getOccupiedSpaces() const {
         int occupied = 0;
 
-        for (const ParkingSpace& space : spaces) {
+        for (const ParkingSpace& space : this->spaces) {
             if (space.getIsOccupied()) {
                 occupied++;
             }
@@ -53,21 +78,29 @@ public:
         return occupied;
     }
 
-    // Count available spaces
     int getAvailableSpaces() const {
-        return getTotalSpaces() - getOccupiedSpaces();
+        return this->getTotalSpaces() - this->getOccupiedSpaces();
+    }
+
+    // Setters
+    void setLotID(int id) {
+        this->lotID = id;
+    }
+
+    void setLotName(const string& name) {
+        this->lotName = name;
     }
 
     // Add a new parking space
     bool addSpace(int spaceID, bool evReserved = false) {
-        for (const ParkingSpace& space : spaces) {
+        for (const ParkingSpace& space : this->spaces) {
             if (space.getSpaceID() == spaceID) {
                 cout << "Error: Space ID already exists." << endl;
                 return false;
             }
         }
 
-        spaces.emplace_back(spaceID, evReserved);
+        this->spaces.emplace_back(spaceID, evReserved);
 
         cout << "Parking space " << spaceID
              << " added successfully." << endl;
@@ -77,7 +110,7 @@ public:
 
     // Find a parking space by ID
     ParkingSpace* findSpace(int spaceID) {
-        for (ParkingSpace& space : spaces) {
+        for (ParkingSpace& space : this->spaces) {
             if (space.getSpaceID() == spaceID) {
                 return &space;
             }
@@ -88,7 +121,7 @@ public:
 
     // Park a vehicle in a specific space
     bool parkVehicle(int spaceID, Vehicle* vehicle) {
-        ParkingSpace* space = findSpace(spaceID);
+        ParkingSpace* space = this->findSpace(spaceID);
 
         if (space == nullptr) {
             cout << "Error: Parking space not found." << endl;
@@ -109,7 +142,7 @@ public:
 
     // Remove a vehicle from a specific space
     bool removeVehicle(int spaceID) {
-        ParkingSpace* space = findSpace(spaceID);
+        ParkingSpace* space = this->findSpace(spaceID);
 
         if (space == nullptr) {
             cout << "Error: Parking space not found." << endl;
@@ -132,14 +165,14 @@ public:
     // Display all parking spaces
     void displayAllSpaces() const {
         cout << "\n--- Parking Lot Spaces ---" << endl;
-        cout << "Lot: " << lotName << endl;
+        cout << "Lot: " << this->lotName << endl;
 
-        if (spaces.empty()) {
+        if (this->spaces.empty()) {
             cout << "No parking spaces available." << endl;
             return;
         }
 
-        for (const ParkingSpace& space : spaces) {
+        for (const ParkingSpace& space : this->spaces) {
             cout << "\n";
             space.displayInfo();
         }
@@ -148,11 +181,11 @@ public:
     // Display occupancy report
     void displayOccupancyReport() const {
         cout << "\n--- Parking Lot Occupancy Report ---" << endl;
-        cout << "Lot ID: " << lotID << endl;
-        cout << "Lot Name: " << lotName << endl;
-        cout << "Total Spaces: " << getTotalSpaces() << endl;
-        cout << "Occupied Spaces: " << getOccupiedSpaces() << endl;
-        cout << "Available Spaces: " << getAvailableSpaces() << endl;
+        cout << "Lot ID: " << this->lotID << endl;
+        cout << "Lot Name: " << this->lotName << endl;
+        cout << "Total Spaces: " << this->getTotalSpaces() << endl;
+        cout << "Occupied Spaces: " << this->getOccupiedSpaces() << endl;
+        cout << "Available Spaces: " << this->getAvailableSpaces() << endl;
     }
 };
 

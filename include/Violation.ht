@@ -1,0 +1,91 @@
+
+#ifndef VIOLATION_H
+#define VIOLATION_H
+
+#include <iostream>
+#include <string>
+using namespace std;
+
+class Violation {
+
+public:
+    // Default constructor
+    Violation()
+        : violationID(0), plateNumber(""), description(""),
+          fineAmount(0.0), violationDate("") {}
+
+    // Parameterized constructor
+    Violation(int id, string plate, string details, double fine, string date)
+        : violationID(id), plateNumber(plate), description(details),
+          fineAmount(fine), violationDate(date) {}
+
+    // Copy constructor
+    Violation(const Violation& other)
+        : violationID(other.violationID),
+          plateNumber(other.plateNumber),
+          description(other.description),
+          fineAmount(other.fineAmount),
+          violationDate(other.violationDate) {}
+
+    // Copy assignment operator
+    Violation& operator=(const Violation& other) {
+        if (this != &other) {
+            violationID = other.violationID;
+            plateNumber = other.plateNumber;
+            description = other.description;
+            fineAmount = other.fineAmount;
+            violationDate = other.violationDate;
+        }
+        return *this;
+    }
+
+    // Getters
+    int getViolationID() const { return violationID; }
+    string getPlateNumber() const { return plateNumber; }
+    string getDescription() const { return description; }
+    double getFineAmount() const { return fineAmount; }
+    string getViolationDate() const { return violationDate; }
+
+    // Setters
+    void setViolationID(int id) { violationID = id; }
+    void setPlateNumber(string plate) { plateNumber = plate; }
+    void setDescription(string details) { description = details; }
+
+    void setFineAmount(double fine) {
+        if (fine >= 0) fineAmount = fine;
+    }
+
+    void setViolationDate(string date) { violationDate = date; }
+
+    // Display function
+    void displayInfo() const {
+        cout << "Violation ID: " << violationID << endl;
+        cout << "Vehicle Plate: " << plateNumber << endl;
+        cout << "Description: " << description << endl;
+        cout << "Fine Amount: $" << fineAmount << endl;
+        cout << "Violation Date: " << violationDate << endl;
+    }
+
+    // Compare violations by fine amount
+    bool operator>(const Violation& other) const {
+        return fineAmount > other.fineAmount;
+    }
+
+private:
+    int violationID;
+    string plateNumber;
+    string description;
+    double fineAmount;
+    string violationDate;
+};
+
+// Stream insertion operator (non-friend)
+inline ostream& operator<<(ostream& out, const Violation& v) {
+    out << "Violation ID: " << v.getViolationID()
+        << " | Plate: " << v.getPlateNumber()
+        << " | Fine: $" << v.getFineAmount();
+    return out;
+}
+
+#endif
+

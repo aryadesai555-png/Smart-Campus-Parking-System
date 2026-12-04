@@ -1,4 +1,25 @@
 
+/*
+Name : Arya Desai
+
+Subject : Data Structures with Data Science II
+
+Semester : Fall 2026
+
+Description :
+This project implements a Smart Campus Parking and Permit Management
+System using C++. It manages vehicles, parking permits, parking lots,
+parking spaces, violations, and waitlists. It also demonstrates
+object-oriented programming, inheritance, polymorphism, templates,
+and data structures.
+
+References:
+1. ChatGPT - Assistance with debugging
+2. Stack Overflow - Troubleshooting references
+3. Course Lecture Notes - Concepts and implementation guidance
+   covered during lectures.
+*/
+
 #include <iostream>
 #include <string>
 #include <limits>
@@ -8,12 +29,15 @@ using namespace std;
 
 int readInt(const string& prompt) {
     int value;
+
     while (true) {
         cout << prompt;
+
         if (cin >> value) {
             cin.ignore(numeric_limits<streamsize>::max(), '\n');
             return value;
         }
+
         cout << "Invalid input. Enter a whole number.\n";
         cin.clear();
         cin.ignore(numeric_limits<streamsize>::max(), '\n');
@@ -22,12 +46,15 @@ int readInt(const string& prompt) {
 
 double readDouble(const string& prompt) {
     double value;
+
     while (true) {
         cout << prompt;
+
         if (cin >> value) {
             cin.ignore(numeric_limits<streamsize>::max(), '\n');
             return value;
         }
+
         cout << "Invalid input. Enter a number.\n";
         cin.clear();
         cin.ignore(numeric_limits<streamsize>::max(), '\n');
@@ -129,17 +156,20 @@ void parkingMenu(ParkingSystem& system) {
             int lotID = readInt("Lot ID: ");
             int spaceID = readInt("Space ID: ");
             int ev = readInt("EV reserved? (1 = Yes, 0 = No): ");
+
             system.addParkingSpace(lotID, spaceID, ev == 1);
         }
         else if (choice == 3) {
             int lotID = readInt("Lot ID: ");
             int spaceID = readInt("Space ID: ");
             string plate = readText("Vehicle plate: ");
+
             system.parkVehicle(lotID, spaceID, plate);
         }
         else if (choice == 4) {
             int lotID = readInt("Lot ID: ");
             int spaceID = readInt("Space ID: ");
+
             system.removeVehicleFromSpace(lotID, spaceID);
         }
         else if (choice == 5) {
@@ -174,6 +204,7 @@ void waitlistMenu(ParkingSystem& system) {
         else if (choice == 3) {
             int lotID = readInt("Lot ID: ");
             int spaceID = readInt("Space ID: ");
+
             system.promoteWaitlist(lotID, spaceID);
         }
         else if (choice != 0) {
@@ -272,7 +303,9 @@ void performanceMenu(ParkingSystem& system) {
 
 int main() {
     ParkingSystem system;
+
     system.loadData();
+
     int choice;
 
     cout << "========================================\n";

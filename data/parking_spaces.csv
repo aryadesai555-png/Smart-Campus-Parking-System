@@ -1,3 +1,4 @@
 lot_id,space_id,ev_reserved,occupied,plate
 1,101,0,1,CAR101
 1,102,1,0,
+202,222,1,0,

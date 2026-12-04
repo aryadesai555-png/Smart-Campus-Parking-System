@@ -1,4 +1,25 @@
 
+/*
+Name : Arya Desai
+
+Subject : Data Structures with Data Science II
+
+Semester : Fall 2026
+
+Description :
+This project implements a Smart Campus Parking and Permit Management
+System using C++. It manages vehicles, parking permits, parking lots,
+parking spaces, violations, and waitlists. It also demonstrates
+object-oriented programming, inheritance, polymorphism, templates,
+and data structures.
+
+References:
+1. ChatGPT - Assistance with debugging
+2. Stack Overflow - Troubleshooting references
+3. Course Lecture Notes - Concepts and implementation guidance
+   covered during lectures.
+*/
+
 #ifndef PARKINGSPACE_H
 #define PARKINGSPACE_H
 
@@ -16,59 +37,110 @@ private:
     Vehicle* parkedVehicle;
 
 public:
-    ParkingSpace()
-        : spaceID(0), isOccupied(false),
-          isEVReserved(false), parkedVehicle(nullptr) {}
+    // Default constructor
+    ParkingSpace() {
+        this->spaceID = 0;
+        this->isOccupied = false;
+        this->isEVReserved = false;
+        this->parkedVehicle = nullptr;
+    }
 
-    ParkingSpace(int id, bool evReserved)
-        : spaceID(id), isOccupied(false),
-          isEVReserved(evReserved), parkedVehicle(nullptr) {}
+    // Parameterized constructor
+    ParkingSpace(int id, bool evReserved) {
+        this->spaceID = id;
+        this->isOccupied = false;
+        this->isEVReserved = evReserved;
+        this->parkedVehicle = nullptr;
+    }
 
+    // Getters
     int getSpaceID() const {
-        return spaceID;
+        return this->spaceID;
     }
 
     bool getIsOccupied() const {
-        return isOccupied;
+        return this->isOccupied;
     }
 
     bool getIsEVReserved() const {
-        return isEVReserved;
+        return this->isEVReserved;
     }
 
     Vehicle* getParkedVehicle() const {
-        return parkedVehicle;
+        return this->parkedVehicle;
     }
 
+    // Setters
+    void setSpaceID(int id) {
+        this->spaceID = id;
+    }
+
+    bool setIsOccupied(bool occupied) {
+        if (!occupied) {
+            this->removeVehicle();
+            return true;
+        }
+
+        // A space cannot be occupied without a vehicle.
+        return this->parkedVehicle != nullptr;
+    }
+
+    bool setIsEVReserved(bool reserved) {
+        // Do not reserve a space for EVs if a non-EV
+        // vehicle is already parked there.
+        if (reserved && this->parkedVehicle != nullptr &&
+            !this->parkedVehicle->requiresEVSpace()) {
+            return false;
+        }
+
+        this->isEVReserved = reserved;
+        return true;
+    }
+
+    bool setParkedVehicle(Vehicle* vehicle) {
+        if (vehicle == nullptr) {
+            this->removeVehicle();
+            return true;
+        }
+
+        return this->parkVehicle(vehicle);
+    }
+
+    // Park a vehicle
     bool parkVehicle(Vehicle* vehicle) {
-        if (isOccupied || vehicle == nullptr) {
+        if (this->isOccupied || vehicle == nullptr) {
             return false;
         }
 
-        if (isEVReserved && !vehicle->requiresEVSpace()) {
-            cout << "Error: This space is reserved for electric vehicles." << endl;
+        if (this->isEVReserved && !vehicle->requiresEVSpace()) {
+            cout << "Error: This space is reserved for electric vehicles."
+                 << endl;
             return false;
         }
 
-        parkedVehicle = vehicle;
-        isOccupied = true;
+        this->parkedVehicle = vehicle;
+        this->isOccupied = true;
 
         return true;
     }
 
+    // Remove a vehicle
     void removeVehicle() {
-        parkedVehicle = nullptr;
-        isOccupied = false;
+        this->parkedVehicle = nullptr;
+        this->isOccupied = false;
     }
 
+    // Display parking space information
     void displayInfo() const {
-        cout << "Space ID: " << spaceID << endl;
-        cout << "Occupied: " << (isOccupied ? "Yes" : "No") << endl;
-        cout << "EV Reserved: " << (isEVReserved ? "Yes" : "No") << endl;
+        cout << "Space ID: " << this->spaceID << endl;
+        cout << "Occupied: "
+             << (this->isOccupied ? "Yes" : "No") << endl;
+        cout << "EV Reserved: "
+             << (this->isEVReserved ? "Yes" : "No") << endl;
 
-        if (parkedVehicle != nullptr) {
+        if (this->parkedVehicle != nullptr) {
             cout << "Parked Vehicle: "
-                 << parkedVehicle->getPlateNumber() << endl;
+                 << this->parkedVehicle->getPlateNumber() << endl;
         }
     }
 };

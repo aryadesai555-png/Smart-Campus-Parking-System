@@ -1,3 +1,23 @@
+/*
+Name : Arya Desai
+
+Subject : Data Structures with Data Science II
+
+Semester : Fall 2026
+
+Description :
+This project implements a Smart Campus Parking and Permit Management
+System using C++. It manages vehicles, parking permits, parking lots,
+parking spaces, violations, and waitlists. It also demonstrates
+object-oriented programming, inheritance, polymorphism, templates,
+and data structures.
+
+References:
+1. ChatGPT - Assistance with debugging
+2. Stack Overflow - Troubleshooting references
+3. Course Lecture Notes - Concepts and implementation guidance
+   covered during lectures.
+*/
 
 #ifndef PARKINGSYSTEM_H
 #define PARKINGSYSTEM_H
@@ -10,6 +30,7 @@
 #include <iomanip>
 #include <chrono>
 #include <ctime>
+#include <algorithm>
 
 #include "Vehicle.h"
 #include "Permit.h"
@@ -39,15 +60,18 @@ private:
     FileManager fileManager;
     PerformanceMonitor performanceMonitor;
 
-    ParkingLot* findLot(int lotID) {
-        for (ParkingLot& lot : lots) {
+    // Find a parking lot by ID
+    ParkingLot* findLot(const int& lotID) {
+        for (ParkingLot& lot : this->lots) {
             if (lot.getLotID() == lotID) {
                 return &lot;
             }
         }
+
         return nullptr;
     }
 
+    // Get the current date
     string currentDate() const {
         auto now = chrono::system_clock::now();
         time_t timeNow = chrono::system_clock::to_time_t(now);
@@ -60,10 +84,12 @@ private:
 
         ostringstream date;
         date << put_time(localTime, "%Y-%m-%d");
+
         return date.str();
     }
 
 public:
+    // Default constructor
     ParkingSystem() = default;
 
     // Add a vehicle using runtime polymorphism
@@ -74,7 +100,7 @@ public:
 
         Vehicle* existing = nullptr;
 
-        if (vehicleIndex.search(plate, existing)) {
+        if (this->vehicleIndex.search(plate, existing)) {
             cout << "Error: Vehicle plate already exists." << endl;
             return false;
         }
@@ -97,8 +123,8 @@ public:
 
         Vehicle* vehiclePointer = vehicle.get();
 
-        vehicles.push_back(std::move(vehicle));
-        vehicleIndex.insert(plate, vehiclePointer);
+        this->vehicles.push_back(std::move(vehicle));
+        this->vehicleIndex.insert(plate, vehiclePointer);
 
         cout << "Vehicle added successfully." << endl;
         return true;
@@ -108,7 +134,7 @@ public:
     bool searchVehicle(const string& plate) const {
         Vehicle* vehicle = nullptr;
 
-        if (!vehicleIndex.search(plate, vehicle)) {
+        if (!this->vehicleIndex.search(plate, vehicle)) {
             cout << "Vehicle not found." << endl;
             return false;
         }
@@ -125,7 +151,7 @@ public:
 
         Vehicle* vehicle = nullptr;
 
-        if (!vehicleIndex.search(plate, vehicle)) {
+        if (!this->vehicleIndex.search(plate, vehicle)) {
             cout << "Error: Register the vehicle before assigning a permit."
                  << endl;
             return false;
@@ -133,7 +159,7 @@ public:
 
         Permit* existing = nullptr;
 
-        if (permitIndex.search(id, existing)) {
+        if (this->permitIndex.search(id, existing)) {
             cout << "Error: Permit ID already exists." << endl;
             return false;
         }
@@ -156,8 +182,8 @@ public:
 
         Permit* permitPointer = permit.get();
 
-        permits.push_back(std::move(permit));
-        permitIndex.insert(id, permitPointer);
+        this->permits.push_back(std::move(permit));
+        this->permitIndex.insert(id, permitPointer);
 
         cout << "Permit added successfully." << endl;
         return true;
@@ -167,7 +193,7 @@ public:
     bool searchPermit(const string& id) const {
         Permit* permit = nullptr;
 
-        if (!permitIndex.search(id, permit)) {
+        if (!this->permitIndex.search(id, permit)) {
             cout << "Permit not found." << endl;
             return false;
         }
@@ -178,15 +204,16 @@ public:
 
     // Validate a vehicle's permit
     bool validatePermit(const string& plate) const {
-        string today = currentDate();
+        string today = this->currentDate();
 
-        for (const auto& permit : permits) {
+        for (const auto& permit : this->permits) {
             if (permit->getPlateNumber() == plate &&
                 permit->getExpirationDate() >= today) {
 
                 cout << "Valid "
                      << permit->getPermitType()
                      << " found." << endl;
+
                 return true;
             }
         }
@@ -196,21 +223,21 @@ public:
     }
 
     // Create a parking lot
-    bool addLot(int id, const string& name) {
-        if (findLot(id) != nullptr) {
+    bool addLot(const int& id, const string& name) {
+        if (this->findLot(id) != nullptr) {
             cout << "Error: Lot ID already exists." << endl;
             return false;
         }
 
-        lots.emplace_back(id, name);
+        this->lots.emplace_back(id, name);
 
         cout << "Parking lot created successfully." << endl;
         return true;
     }
 
     // Add a space to a parking lot
-    bool addParkingSpace(int lotID, int spaceID, bool evReserved) {
-        ParkingLot* lot = findLot(lotID);
+    bool addParkingSpace(const int& lotID, const int& spaceID, const bool& evReserved) {
+        ParkingLot* lot = this->findLot(lotID);
 
         if (lot == nullptr) {
             cout << "Parking lot not found." << endl;
@@ -221,21 +248,21 @@ public:
     }
 
     // Park a vehicle
-    bool parkVehicle(int lotID, int spaceID,
+    bool parkVehicle(const int& lotID, const int& spaceID,
                      const string& plate) {
 
         Vehicle* vehicle = nullptr;
 
-        if (!vehicleIndex.search(plate, vehicle)) {
+        if (!this->vehicleIndex.search(plate, vehicle)) {
             cout << "Vehicle not registered." << endl;
             return false;
         }
 
-        if (!validatePermit(plate)) {
+        if (!this->validatePermit(plate)) {
             return false;
         }
 
-        ParkingLot* lot = findLot(lotID);
+        ParkingLot* lot = this->findLot(lotID);
 
         if (lot == nullptr) {
             cout << "Parking lot not found." << endl;
@@ -246,8 +273,8 @@ public:
     }
 
     // Remove a parked vehicle
-    bool removeVehicleFromSpace(int lotID, int spaceID) {
-        ParkingLot* lot = findLot(lotID);
+    bool removeVehicleFromSpace(const int& lotID, const int& spaceID) {
+        ParkingLot* lot = this->findLot(lotID);
 
         if (lot == nullptr) {
             cout << "Parking lot not found." << endl;
@@ -261,53 +288,53 @@ public:
     void addToWaitlist(const string& plate) {
         Vehicle* vehicle = nullptr;
 
-        if (!vehicleIndex.search(plate, vehicle)) {
+        if (!this->vehicleIndex.search(plate, vehicle)) {
             cout << "Vehicle is not registered." << endl;
             return;
         }
 
-        waitlist.enqueue(plate);
+        this->waitlist.enqueue(plate);
         cout << "Vehicle added to the waitlist." << endl;
     }
 
     // View the next vehicle waiting
     void viewWaitlist() const {
-        if (waitlist.isEmpty()) {
+        if (this->waitlist.isEmpty()) {
             cout << "Waitlist is empty." << endl;
             return;
         }
 
-        cout << "Vehicles waiting: " << waitlist.size() << endl;
-        cout << "Next vehicle: " << waitlist.peek() << endl;
+        cout << "Vehicles waiting: " << this->waitlist.size() << endl;
+        cout << "Next vehicle: " << this->waitlist.peek() << endl;
         cout << "Waitlist: ";
-        waitlist.display();
+        this->waitlist.display();
     }
 
     // Promote the next vehicle from the waitlist
-    bool promoteWaitlist(int lotID, int spaceID) {
-        if (waitlist.isEmpty()) {
+    bool promoteWaitlist(const int& lotID, const int& spaceID) {
+        if (this->waitlist.isEmpty()) {
             cout << "Waitlist is empty." << endl;
             return false;
         }
 
-        string plate = waitlist.peek();
+        string plate = this->waitlist.peek();
 
-        if (!parkVehicle(lotID, spaceID, plate)) {
+        if (!this->parkVehicle(lotID, spaceID, plate)) {
             cout << "Promotion unsuccessful. Vehicle remains in waitlist."
                  << endl;
             return false;
         }
 
-        waitlist.dequeue();
+        this->waitlist.dequeue();
         cout << plate << " promoted from the waitlist." << endl;
         return true;
     }
 
     // Record a violation
-    void addViolation(int id,
+    void addViolation(const int& id,
                       const string& plate,
                       const string& description,
-                      double fine,
+                      const double& fine,
                       const string& date) {
 
         if (fine < 0) {
@@ -315,7 +342,7 @@ public:
             return;
         }
 
-        violations.add(
+        this->violations.add(
             Violation(id, plate, description, fine, date)
         );
 
@@ -324,23 +351,25 @@ public:
 
     // Display violation records
     void displayViolations() const {
-        if (violations.isEmpty()) {
+        if (this->violations.isEmpty()) {
             cout << "No violations recorded." << endl;
             return;
         }
 
-        cout << "\nTotal violations: " << violations.size() << endl;
-        violations.display();
+        cout << "\nTotal violations: "
+             << this->violations.size() << endl;
+
+        this->violations.display();
     }
 
     // Display all parking lots
     void displayLots() const {
-        if (lots.empty()) {
+        if (this->lots.empty()) {
             cout << "No parking lots available." << endl;
             return;
         }
 
-        for (const ParkingLot& lot : lots) {
+        for (const ParkingLot& lot : this->lots) {
             lot.displayOccupancyReport();
             lot.displayAllSpaces();
         }
@@ -351,13 +380,14 @@ public:
         int total = 0;
         int occupied = 0;
 
-        for (const ParkingLot& lot : lots) {
+        for (const ParkingLot& lot : this->lots) {
             total += lot.getTotalSpaces();
             occupied += lot.getOccupiedSpaces();
         }
 
         cout << "\n========== CAMPUS OCCUPANCY =========="
              << endl;
+
         cout << "Total Spaces: " << total << endl;
         cout << "Occupied Spaces: " << occupied << endl;
         cout << "Available Spaces: " << total - occupied << endl;
@@ -376,11 +406,9 @@ public:
         vector<string> permitRecords;
         vector<string> violationRecords;
 
-        vehicleRecords.push_back(
-            "plate,make,model,type"
-        );
+        vehicleRecords.push_back("plate,make,model,type");
 
-        for (const auto& vehicle : vehicles) {
+        for (const auto& vehicle : this->vehicles) {
             vehicleRecords.push_back(
                 vehicle->getPlateNumber() + "," +
                 vehicle->getMake() + "," +
@@ -389,11 +417,9 @@ public:
             );
         }
 
-        permitRecords.push_back(
-            "id,plate,expiry,type"
-        );
+        permitRecords.push_back("id,plate,expiry,type");
 
-        for (const auto& permit : permits) {
+        for (const auto& permit : this->permits) {
             permitRecords.push_back(
                 permit->getPermitID() + "," +
                 permit->getPlateNumber() + "," +
@@ -402,11 +428,9 @@ public:
             );
         }
 
-        violationRecords.push_back(
-            "id,plate,fine,date,description"
-        );
+        violationRecords.push_back("id,plate,fine,date,description");
 
-        for (const Violation& violation : violations.getAll()) {
+        for (const Violation& violation : this->violations.getAll()) {
             violationRecords.push_back(
                 to_string(violation.getViolationID()) + "," +
                 violation.getPlateNumber() + "," +
@@ -424,7 +448,7 @@ public:
             "lot_id,space_id,ev_reserved,occupied,plate"
         );
 
-        for (const ParkingLot& lot : lots) {
+        for (const ParkingLot& lot : this->lots) {
             lotRecords.push_back(
                 to_string(lot.getLotID()) + "," + lot.getLotName()
             );
@@ -443,30 +467,30 @@ public:
         }
 
         bool lotsSaved =
-            fileManager.saveRecords("parking_lots.csv", lotRecords);
+            this->fileManager.saveRecords("parking_lots.csv", lotRecords);
 
         bool spacesSaved =
-            fileManager.saveRecords("parking_spaces.csv", spaceRecords);
+            this->fileManager.saveRecords("parking_spaces.csv", spaceRecords);
 
         bool vehiclesSaved =
-            fileManager.saveRecords("vehicles.csv", vehicleRecords);
+            this->fileManager.saveRecords("vehicles.csv", vehicleRecords);
 
         bool permitsSaved =
-            fileManager.saveRecords("permits.csv", permitRecords);
+            this->fileManager.saveRecords("permits.csv", permitRecords);
 
         bool violationsSaved =
-            fileManager.saveRecords("violations.csv", violationRecords);
+            this->fileManager.saveRecords("violations.csv", violationRecords);
 
         return vehiclesSaved && permitsSaved && violationsSaved &&
                lotsSaved && spacesSaved;
     }
 
-    // Load vehicle and permit records
+    // Load vehicle, permit, violation, lot, and space records
     bool loadData() {
         vector<string> records;
         bool success = true;
 
-        if (fileManager.loadRecords("vehicles.csv", records)) {
+        if (this->fileManager.loadRecords("vehicles.csv", records)) {
             for (size_t i = 1; i < records.size(); i++) {
                 string plate, make, model, type;
                 stringstream line(records[i]);
@@ -476,14 +500,18 @@ public:
                 getline(line, model, ',');
                 getline(line, type, ',');
 
-                if (type == "Electric Vehicle") type = "EV";
-                addVehicle(type, plate, make, model);
+                if (type == "Electric Vehicle") {
+                    type = "EV";
+                }
+
+                this->addVehicle(type, plate, make, model);
             }
-        } else {
+        }
+        else {
             success = false;
         }
 
-        if (fileManager.loadRecords("permits.csv", records)) {
+        if (this->fileManager.loadRecords("permits.csv", records)) {
             for (size_t i = 1; i < records.size(); i++) {
                 string id, plate, expiry, type;
                 stringstream line(records[i]);
@@ -494,20 +522,21 @@ public:
                 getline(line, type, ',');
 
                 if (type == "Student Permit") {
-                    addPermit("Student", id, plate, expiry);
+                    this->addPermit("Student", id, plate, expiry);
                 }
                 else if (type == "Faculty Permit") {
-                    addPermit("Faculty", id, plate, expiry);
+                    this->addPermit("Faculty", id, plate, expiry);
                 }
                 else if (type == "Visitor Permit") {
-                    addPermit("Visitor", id, plate, expiry);
+                    this->addPermit("Visitor", id, plate, expiry);
                 }
             }
-        } else {
+        }
+        else {
             success = false;
         }
 
-        if (fileManager.loadRecords("violations.csv", records)) {
+        if (this->fileManager.loadRecords("violations.csv", records)) {
             for (size_t i = 1; i < records.size(); i++) {
                 stringstream line(records[i]);
                 string idText, plate, fineText, date, description;
@@ -522,14 +551,14 @@ public:
                     int id = stoi(idText);
                     double fine = stod(fineText);
 
-                    const Violation* existing = violations.findIf(
+                    const Violation* existing = this->violations.findIf(
                         [id](const Violation& item) {
                             return item.getViolationID() == id;
                         }
                     );
 
                     if (existing == nullptr && fine >= 0) {
-                        violations.add(
+                        this->violations.add(
                             Violation(id, plate, description, fine, date)
                         );
                     }
@@ -539,12 +568,13 @@ public:
                          << records[i] << endl;
                 }
             }
-        } else {
+        }
+        else {
             success = false;
         }
 
-        // Restore parking lots.
-        if (fileManager.loadRecords("parking_lots.csv", records)) {
+        // Restore parking lots
+        if (this->fileManager.loadRecords("parking_lots.csv", records)) {
             for (size_t i = 1; i < records.size(); i++) {
                 string idText, name;
                 stringstream line(records[i]);
@@ -554,20 +584,23 @@ public:
 
                 try {
                     int id = stoi(idText);
-                    if (findLot(id) == nullptr) {
-                        addLot(id, name);
+
+                    if (this->findLot(id) == nullptr) {
+                        this->addLot(id, name);
                     }
-                } catch (const exception&) {
+                }
+                catch (const exception&) {
                     cerr << "Skipping invalid parking lot record: "
                          << records[i] << endl;
                 }
             }
-        } else {
+        }
+        else {
             success = false;
         }
 
-        // Restore parking spaces and reconnect parked vehicles.
-        if (fileManager.loadRecords("parking_spaces.csv", records)) {
+        // Restore parking spaces and reconnect parked vehicles
+        if (this->fileManager.loadRecords("parking_spaces.csv", records)) {
             for (size_t i = 1; i < records.size(); i++) {
                 string lotText, spaceText, evText, occupiedText, plate;
                 stringstream line(records[i]);
@@ -584,7 +617,8 @@ public:
                     bool evReserved = (evText == "1");
                     bool occupied = (occupiedText == "1");
 
-                    ParkingLot* lot = findLot(lotID);
+                    ParkingLot* lot = this->findLot(lotID);
+
                     if (lot == nullptr) {
                         cerr << "Skipping space: parking lot not found."
                              << endl;
@@ -592,25 +626,28 @@ public:
                     }
 
                     if (lot->findSpace(spaceID) == nullptr) {
-                        addParkingSpace(lotID, spaceID, evReserved);
+                        this->addParkingSpace(lotID, spaceID, evReserved);
                     }
 
                     if (occupied && !plate.empty()) {
                         ParkingSpace* space = lot->findSpace(spaceID);
+
                         if (space != nullptr && !space->getIsOccupied()) {
-                            if (!parkVehicle(lotID, spaceID, plate)) {
+                            if (!this->parkVehicle(lotID, spaceID, plate)) {
                                 cerr << "Could not restore vehicle "
                                      << plate << " to its parking space."
                                      << endl;
                             }
                         }
                     }
-                } catch (const exception&) {
+                }
+                catch (const exception&) {
                     cerr << "Skipping invalid parking space record: "
                          << records[i] << endl;
                 }
             }
-        } else {
+        }
+        else {
             success = false;
         }
 
@@ -619,23 +656,23 @@ public:
 
     // Create backups
     void backupData() const {
-        fileManager.backupFile("vehicles.csv");
-        fileManager.backupFile("permits.csv");
-        fileManager.backupFile("violations.csv");
-        fileManager.backupFile("parking_lots.csv");
-        fileManager.backupFile("parking_spaces.csv");
+        this->fileManager.backupFile("vehicles.csv");
+        this->fileManager.backupFile("permits.csv");
+        this->fileManager.backupFile("violations.csv");
+        this->fileManager.backupFile("parking_lots.csv");
+        this->fileManager.backupFile("parking_spaces.csv");
     }
 
     // Performance monitoring
     void runPerformanceDemo() {
         vector<int> sizes = {1000, 10000, 50000};
 
-        performanceMonitor.clearResults();
+        this->performanceMonitor.clearResults();
 
         for (int n : sizes) {
 
             // 1. Insertion
-            performanceMonitor.measure(
+            this->performanceMonitor.measure(
                 "Insertion",
                 n,
                 [n]() {
@@ -650,11 +687,12 @@ public:
 
             // 2. Searching
             vector<int> searchData(n);
+
             for (int i = 0; i < n; i++) {
                 searchData[i] = i;
             }
 
-            performanceMonitor.measure(
+            this->performanceMonitor.measure(
                 "Searching",
                 n,
                 [&searchData, n]() {
@@ -668,11 +706,12 @@ public:
             );
 
             // 3. Deletion
-            performanceMonitor.measure(
+            this->performanceMonitor.measure(
                 "Deletion",
                 n,
                 [n]() {
                     vector<int> data(n);
+
                     for (int i = 0; i < n; i++) {
                         data[i] = i;
                     }
@@ -685,7 +724,7 @@ public:
             );
 
             // 4. Sorting
-            performanceMonitor.measure(
+            this->performanceMonitor.measure(
                 "Sorting",
                 n,
                 [n]() {
@@ -700,29 +739,31 @@ public:
             );
         }
 
-        performanceMonitor.displayResults();
-        performanceMonitor.saveResults();
+        this->performanceMonitor.displayResults();
+        this->performanceMonitor.saveResults();
     }
 
     // Generate demonstration records
     void generateDemoData() {
-        addVehicle("Car", "CAR101", "Toyota", "Camry");
-        addVehicle("EV", "EV202", "Tesla", "Model 3");
-        addVehicle("Motorcycle", "MOTO303", "Honda", "CB500");
+        this->addVehicle("Car", "CAR101", "Toyota", "Camry");
+        this->addVehicle("EV", "EV202", "Tesla", "Model 3");
+        this->addVehicle("Motorcycle", "MOTO303", "Honda", "CB500");
 
-        addPermit("Student", "P101", "CAR101", "2027-12-31");
-        addPermit("Faculty", "P202", "EV202", "2027-12-31");
-        addPermit("Visitor", "P303", "MOTO303", "2027-12-31");
+        this->addPermit("Student", "P101", "CAR101", "2027-12-31");
+        this->addPermit("Faculty", "P202", "EV202", "2027-12-31");
+        this->addPermit("Visitor", "P303", "MOTO303", "2027-12-31");
 
-        addLot(1, "Main Campus Lot");
-        addParkingSpace(1, 101, false);
-        addParkingSpace(1, 102, true);
-        addParkingSpace(1, 103, false);
+        this->addLot(1, "Main Campus Lot");
+        this->addParkingSpace(1, 101, false);
+        this->addParkingSpace(1, 102, true);
+        this->addParkingSpace(1, 103, false);
 
-        addViolation(
-            1, "CAR101",
+        this->addViolation(
+            1,
+            "CAR101",
             "Parking in a restricted area",
-            50.0, currentDate()
+            50.0,
+            this->currentDate()
         );
 
         cout << "\nDemo data generation completed." << endl;
@@ -730,21 +771,22 @@ public:
 
     // Get system counts
     int getVehicleCount() const {
-        return static_cast<int>(vehicles.size());
+        return static_cast<int>(this->vehicles.size());
     }
 
     int getPermitCount() const {
-        return static_cast<int>(permits.size());
+        return static_cast<int>(this->permits.size());
     }
 
     int getLotCount() const {
-        return static_cast<int>(lots.size());
+        return static_cast<int>(this->lots.size());
     }
 
     int getViolationCount() const {
-        return violations.size();
+        return this->violations.size();
     }
 };
 
 #endif
+
 
