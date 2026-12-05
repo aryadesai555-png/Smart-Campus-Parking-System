@@ -201,6 +201,10 @@ This project provides practical experience with:
 Computer Science Student  
 Concordia University Chicago
 
+Linkedin : https://www.linkedin.com/in/arya-desai-7492b3359/
+Youtube: https://youtu.be/-PF_ExP8lqU
+https://youtu.be/pk98hpOrB7g?si=3OAOMvvK2yLmrRaJ
+
 ## Repository
 
 [GitHub – Smart Campus Parking & Permit Management System](https://github.com/aryadesai555-png/Smart-Campus-Parking-System)
